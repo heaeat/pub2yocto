@@ -298,9 +298,17 @@ class GitPubEntry extends PubEntry {
     return 'SRCREV_${packageName()} = "${_gitRevision ?? description?.ref}"';
   }
 
-  // Fetches the commit hash of the remote HEAD for the Git repository.
+  // Fetches the commit hash for the Git repository.
+  // If resolved-ref is available in pubspec.lock, use it directly.
+  // Otherwise, fall back to fetching the remote HEAD.
   @override
   Future resolveRemote() async {
+    // Use resolved-ref from pubspec.lock if available
+    if (description?.ref != null) {
+      _gitRevision = description!.ref;
+      return;
+    }
+
     final repoUrl = description?.url;
     if (repoUrl == null) {
       print('Error: Git repository URL is not available for package $name.');
